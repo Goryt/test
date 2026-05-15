@@ -1,0 +1,65 @@
+{
+  "_comment": "Pterodactyl Egg untuk Absensi Sholat WhatsApp Bot",
+  "meta": {
+    "version": "PTDL_v2",
+    "update_url": null
+  },
+  "exported_at": "2026-05-15T00:00:00+00:00",
+  "name": "Absensi Sholat Bot",
+  "author": "absensi-sholat@bot.local",
+  "description": "WhatsApp Bot untuk sistem absensi sholat. Terintegrasi dengan Supabase.",
+  "features": null,
+  "docker_images": {
+    "Node.js 20": "ghcr.io/parkervcp/yolks:nodejs_20"
+  },
+  "file_denylist": [],
+  "startup": "npm start",
+  "config": {
+    "files": "{}",
+    "startup": "{\"done\": \"Bot WhatsApp terhubung\"}",
+    "logs": "{}",
+    "stop": "^^C"
+  },
+  "scripts": {
+    "installation": {
+      "script": "#!/bin/bash\napt-get update\napt-get install -y git curl\nif [ ! -z \"${GIT_REPO}\" ]; then\n  cd /mnt/server\n  git clone ${GIT_REPO} .\nfi\ncd /mnt/server/bot\nnpm install\necho \"Installation complete!\"",
+      "container": "ghcr.io/parkervcp/installers:debian",
+      "entrypoint": "bash"
+    }
+  },
+  "variables": [
+    {
+      "name": "Git Repository",
+      "description": "URL repository Git untuk bot (opsional, untuk auto-install)",
+      "env_variable": "GIT_REPO",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "sort": 1,
+      "field_type": "text"
+    },
+    {
+      "name": "Supabase URL",
+      "description": "URL project Supabase Anda",
+      "env_variable": "SUPABASE_URL",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string",
+      "sort": 2,
+      "field_type": "text"
+    },
+    {
+      "name": "Supabase Service Key",
+      "description": "Service Role Key dari Supabase (untuk akses database dari bot)",
+      "env_variable": "SUPABASE_KEY",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string",
+      "sort": 3,
+      "field_type": "text"
+    }
+  ]
+}

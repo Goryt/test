@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Absensi Sholat - Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#0d9488',
+            'primary-dark': '#0f766e',
+            'primary-light': '#5eead4',
+            accent: '#f59e0b',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+</head>
+<body class="min-h-screen bg-gray-50">
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="fixed inset-0 bg-white/80 z-50 flex items-center justify-center">
+    <div class="text-center">
+      <div class="animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent mx-auto mb-4"></div>
+      <p class="text-gray-600">Memuat data...</p>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="bg-white shadow-sm border-b border-gray-100 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        <div class="flex items-center gap-3">
+          <i class="fas fa-mosque text-2xl text-primary"></i>
+          <h1 class="text-xl font-bold text-gray-800">Absensi Sholat</h1>
+        </div>
+        <div class="flex items-center gap-4">
+          <span id="user-name" class="text-sm text-gray-600 hidden sm:block"></span>
+          <div class="relative">
+            <button onclick="toggleDropdown()" class="flex items-center gap-2 bg-gray-100 hover:bg-gray-200 rounded-full px-4 py-2 transition">
+              <i class="fas fa-user-circle text-primary text-lg"></i>
+              <i class="fas fa-chevron-down text-xs text-gray-500"></i>
+            </button>
+            <div id="user-dropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg border border-gray-100 py-2 z-50">
+              <a href="profile.html" class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                <i class="fas fa-user w-4"></i> Profil Saya
+              </a>
+              <a href="admin.html" id="admin-link" class="hidden items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                <i class="fas fa-cog w-4"></i> Admin Panel
+              </a>
+              <hr class="my-1">
+              <button onclick="logout()" class="flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 w-full text-left">
+                <i class="fas fa-sign-out-alt w-4"></i> Keluar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Greeting -->
+    <div class="mb-8">
+      <h2 class="text-2xl font-bold text-gray-800" id="greeting">Assalamu'alaikum!</h2>
+      <p class="text-gray-500 mt-1" id="today-date"></p>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-green-100 flex items-center justify-center">
+            <i class="fas fa-check-circle text-green-600"></i>
+          </div>
+          <div>
+            <p class="text-xs text-gray-500">Hari Ini</p>
+            <p class="text-xl font-bold text-gray-800" id="stat-today">0/5</p>
+          </div>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center">
+            <i class="fas fa-calendar-week text-blue-600"></i>
+          </div>
+          <div>
+            <p class="text-xs text-gray-500">Minggu Ini</p>
+            <p class="text-xl font-bold text-gray-800" id="stat-week">0/35</p>
+          </div>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center">
+            <i class="fas fa-calendar-alt text-purple-600"></i>
+          </div>
+          <div>
+            <p class="text-xs text-gray-500">Bulan Ini</p>
+            <p class="text-xl font-bold text-gray-800" id="stat-month">0%</p>
+          </div>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center">
+            <i class="fas fa-fire text-amber-600"></i>
+          </div>
+          <div>
+            <p class="text-xs text-gray-500">Streak</p>
+            <p class="text-xl font-bold text-gray-800" id="stat-streak">0</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Today's Attendance -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="text-lg font-semibold text-gray-800">
+          <i class="fas fa-pray text-primary mr-2"></i>Absensi Hari Ini
+        </h3>
+        <span class="text-sm text-gray-400" id="attendance-date"></span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-5 gap-3" id="prayer-cards">
+        <!-- Prayer cards will be rendered by JS -->
+      </div>
+    </div>
+
+    <!-- Charts & History -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+      <!-- Weekly Chart -->
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">
+          <i class="fas fa-chart-bar text-primary mr-2"></i>Statistik Mingguan
+        </h3>
+        <div class="relative h-64">
+          <canvas id="weekly-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Monthly Calendar -->
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-semibold text-gray-800">
+            <i class="fas fa-calendar text-primary mr-2"></i>Kalender Bulanan
+          </h3>
+          <div class="flex items-center gap-2">
+            <button onclick="changeMonth(-1)" class="w-8 h-8 rounded-lg bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition">
+              <i class="fas fa-chevron-left text-xs"></i>
+            </button>
+            <span id="calendar-month" class="text-sm font-medium text-gray-700 min-w-[120px] text-center"></span>
+            <button onclick="changeMonth(1)" class="w-8 h-8 rounded-lg bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition">
+              <i class="fas fa-chevron-right text-xs"></i>
+            </button>
+          </div>
+        </div>
+        <div id="calendar-grid" class="grid grid-cols-7 gap-1">
+          <!-- Calendar will be rendered by JS -->
+        </div>
+        <div class="flex items-center gap-4 mt-4 text-xs text-gray-500">
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-green-500 inline-block"></span> 5/5</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-green-300 inline-block"></span> 3-4/5</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-yellow-300 inline-block"></span> 1-2/5</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-gray-200 inline-block"></span> 0/5</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent History -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+      <h3 class="text-lg font-semibold text-gray-800 mb-4">
+        <i class="fas fa-history text-primary mr-2"></i>Riwayat Terbaru
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left text-gray-500 border-b border-gray-100">
+              <th class="pb-3 font-medium">Tanggal</th>
+              <th class="pb-3 font-medium text-center">Subuh</th>
+              <th class="pb-3 font-medium text-center">Dzuhur</th>
+              <th class="pb-3 font-medium text-center">Ashar</th>
+              <th class="pb-3 font-medium text-center">Maghrib</th>
+              <th class="pb-3 font-medium text-center">Isya</th>
+              <th class="pb-3 font-medium text-center">Total</th>
+            </tr>
+          </thead>
+          <tbody id="history-table">
+            <!-- History rows will be rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- WhatsApp Floating Button -->
+  <a href="#" onclick="showWhatsAppInfo()" class="fixed bottom-6 right-6 w-14 h-14 bg-green-500 hover:bg-green-600 text-white rounded-full shadow-lg flex items-center justify-center transition transform hover:scale-110 z-30">
+    <i class="fab fa-whatsapp text-2xl"></i>
+  </a>
+
+  <!-- WhatsApp Info Modal -->
+  <div id="wa-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-semibold text-gray-800">
+          <i class="fab fa-whatsapp text-green-500 mr-2"></i>WhatsApp Bot
+        </h3>
+        <button onclick="closeModal('wa-modal')" class="text-gray-400 hover:text-gray-600">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <p class="text-gray-600 text-sm mb-4">
+        Bot WhatsApp kami akan mengirimkan pengingat sholat dan laporan absensi mingguan ke nomor WhatsApp yang terdaftar.
+      </p>
+      <div class="bg-green-50 rounded-xl p-4 mb-4">
+        <p class="text-sm text-green-800 font-medium mb-2">Fitur Bot:</p>
+        <ul class="text-sm text-green-700 space-y-1">
+          <li><i class="fas fa-check mr-2"></i>Pengingat waktu sholat</li>
+          <li><i class="fas fa-check mr-2"></i>Laporan absensi harian</li>
+          <li><i class="fas fa-check mr-2"></i>Ringkasan mingguan</li>
+          <li><i class="fas fa-check mr-2"></i>Cek status absensi via chat</li>
+        </ul>
+      </div>
+      <div class="bg-gray-50 rounded-xl p-4">
+        <p class="text-sm text-gray-600 mb-2">Perintah Bot:</p>
+        <div class="space-y-1 text-xs font-mono text-gray-700">
+          <p><span class="text-primary font-bold">!status</span> - Cek absensi hari ini</p>
+          <p><span class="text-primary font-bold">!laporan</span> - Laporan mingguan</p>
+          <p><span class="text-primary font-bold">!help</span> - Daftar perintah</p>
+        </div>
+      </div>
+      <button onclick="closeModal('wa-modal')" class="w-full mt-4 bg-primary hover:bg-primary-dark text-white font-semibold py-2.5 rounded-xl transition">
+        Tutup
+      </button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/attendance.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      initDashboard();
+    });
+
+    function toggleDropdown() {
+      document.getElementById('user-dropdown').classList.toggle('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const dropdown = document.getElementById('user-dropdown');
+      if (!e.target.closest('.relative') && dropdown) {
+        dropdown.classList.add('hidden');
+      }
+    });
+
+    function showWhatsAppInfo() {
+      document.getElementById('wa-modal').classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+  </script>
+</body>
+</html>

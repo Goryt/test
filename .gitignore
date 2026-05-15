@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# WhatsApp auth session
+bot/auth_session/
+
+# Environment variables
+.env
+.env.local
+.env.production
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+npm-debug.log*
