@@ -1,14 +1,14 @@
-# Dependencies
 node_modules/
 package-lock.json
 
-# WhatsApp auth session
+# Bot data (generated at runtime)
+bot/data/*.json
+bot/database/*.db
 bot/auth_session/
 
-# Environment variables
+# Environment
 .env
-.env.local
-.env.production
+.env.*
 
 # OS
 .DS_Store
@@ -17,8 +17,6 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
-*.swp
-*.swo
 
 # Logs
 *.log

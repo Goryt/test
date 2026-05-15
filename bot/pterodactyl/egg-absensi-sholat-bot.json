@@ -1,28 +1,28 @@
 {
-  "_comment": "Pterodactyl Egg untuk Absensi Sholat WhatsApp Bot",
+  "_comment": "Pterodactyl Egg - Absensi Sholat Bot v2",
   "meta": {
     "version": "PTDL_v2",
     "update_url": null
   },
-  "exported_at": "2026-05-15T00:00:00+00:00",
+  "exported_at": "2026-01-01T00:00:00+00:00",
   "name": "Absensi Sholat Bot",
-  "author": "absensi-sholat@bot.local",
-  "description": "WhatsApp Bot untuk sistem absensi sholat. Terintegrasi dengan Supabase.",
+  "author": "absensi-sholat@bot.io",
+  "description": "WhatsApp & Telegram Bot + API Server untuk Absensi Sholat",
   "features": null,
   "docker_images": {
-    "Node.js 20": "ghcr.io/parkervcp/yolks:nodejs_20"
+    "ghcr.io/parkervcp/yolks:nodejs_20": "ghcr.io/parkervcp/yolks:nodejs_20"
   },
   "file_denylist": [],
   "startup": "npm start",
   "config": {
     "files": "{}",
-    "startup": "{\"done\": \"Bot WhatsApp terhubung\"}",
+    "startup": "{\"done\": \"API Server berjalan\"}",
     "logs": "{}",
-    "stop": "^^C"
+    "stop": "^C"
   },
   "scripts": {
     "installation": {
-      "script": "#!/bin/bash\napt-get update\napt-get install -y git curl\nif [ ! -z \"${GIT_REPO}\" ]; then\n  cd /mnt/server\n  git clone ${GIT_REPO} .\nfi\ncd /mnt/server/bot\nnpm install\necho \"Installation complete!\"",
+      "script": "#!/bin/bash\napt-get update && apt-get install -y git build-essential python3\nif [ ! -z \"${GIT_REPO}\" ]; then\n  git clone ${GIT_REPO} /mnt/server\nfi\ncd /mnt/server/bot\nnpm install",
       "container": "ghcr.io/parkervcp/installers:debian",
       "entrypoint": "bash"
     }
@@ -30,7 +30,7 @@
   "variables": [
     {
       "name": "Git Repository",
-      "description": "URL repository Git untuk bot (opsional, untuk auto-install)",
+      "description": "URL repositori Git untuk clone (opsional jika sudah upload manual)",
       "env_variable": "GIT_REPO",
       "default_value": "",
       "user_viewable": true,
@@ -40,25 +40,47 @@
       "field_type": "text"
     },
     {
-      "name": "Supabase URL",
-      "description": "URL project Supabase Anda",
-      "env_variable": "SUPABASE_URL",
-      "default_value": "",
+      "name": "API Port",
+      "description": "Port untuk API server",
+      "env_variable": "API_PORT",
+      "default_value": "3000",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "required|string",
+      "rules": "required|integer",
       "sort": 2,
       "field_type": "text"
     },
     {
-      "name": "Supabase Service Key",
-      "description": "Service Role Key dari Supabase (untuk akses database dari bot)",
-      "env_variable": "SUPABASE_KEY",
+      "name": "JWT Secret",
+      "description": "Secret key untuk JWT token (ganti dengan string random)",
+      "env_variable": "JWT_SECRET",
       "default_value": "",
       "user_viewable": true,
       "user_editable": true,
       "rules": "required|string",
       "sort": 3,
+      "field_type": "text"
+    },
+    {
+      "name": "AI API Key (Groq)",
+      "description": "API key untuk AI chatbot (dari console.groq.com, gratis)",
+      "env_variable": "AI_API_KEY",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "sort": 4,
+      "field_type": "text"
+    },
+    {
+      "name": "Telegram Bot Token",
+      "description": "Token Telegram bot untuk monitoring dev (dari @BotFather)",
+      "env_variable": "TELEGRAM_TOKEN",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "sort": 5,
       "field_type": "text"
     }
   ]

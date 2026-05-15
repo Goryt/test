@@ -1,48 +1,76 @@
-// Supabase Configuration
-// Replace these with your Supabase project credentials
-const SUPABASE_URL = 'https://YOUR_SUPABASE_URL.supabase.co';
-const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+// API Configuration - Ganti dengan URL API bot Anda
+const API_URL = localStorage.getItem('api_url') || 'http://localhost:3000/api';
 
-// Prayer names in Indonesian
-const PRAYERS = [
-  { id: 'subuh', name: 'Subuh', icon: 'fa-sun', time: '04:30', color: 'indigo' },
-  { id: 'dzuhur', name: 'Dzuhur', icon: 'fa-sun', time: '12:00', color: 'yellow' },
-  { id: 'ashar', name: 'Ashar', icon: 'fa-cloud-sun', time: '15:15', color: 'orange' },
-  { id: 'maghrib', name: 'Maghrib', icon: 'fa-moon', time: '18:00', color: 'red' },
-  { id: 'isya', name: 'Isya', icon: 'fa-star', time: '19:15', color: 'purple' },
-];
+// Helper functions
+function setApiUrl(url) {
+  localStorage.setItem('api_url', url);
+  location.reload();
+}
 
-// Days in Indonesian
+function getToken() {
+  return localStorage.getItem('token');
+}
+
+function setToken(token) {
+  localStorage.setItem('token', token);
+}
+
+function getUser() {
+  const raw = localStorage.getItem('user');
+  return raw ? JSON.parse(raw) : null;
+}
+
+function setUser(user) {
+  localStorage.setItem('user', JSON.stringify(user));
+}
+
+function clearAuth() {
+  localStorage.removeItem('token');
+  localStorage.removeItem('user');
+}
+
+function hasPermission(permission) {
+  const user = getUser();
+  if (!user) return false;
+  if (user.permissions?.includes('*')) return true;
+  return user.permissions?.includes(permission) || false;
+}
+
+function hasFeature(feature) {
+  const user = getUser();
+  if (!user) return false;
+  if (user.dashboard_features?.includes('*') || user.permissions?.includes('*')) return true;
+  return user.dashboard_features?.includes(feature) || false;
+}
+
+// API helper
+async function api(path, options = {}) {
+  const token = getToken();
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+
+  const res = await fetch(`${API_URL}${path}`, { ...options, headers });
+  const data = await res.json();
+
+  if (res.status === 401) {
+    clearAuth();
+    window.location.href = 'index.html';
+    throw new Error('Unauthorized');
+  }
+
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+// Date helpers
 const DAYS_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-const MONTHS_ID = [
-  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
-];
+const MONTHS_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
 function formatDate(date) {
   const d = new Date(date);
   return `${DAYS_ID[d.getDay()]}, ${d.getDate()} ${MONTHS_ID[d.getMonth()]} ${d.getFullYear()}`;
 }
 
-function formatDateShort(date) {
-  const d = new Date(date);
-  return `${d.getDate()} ${MONTHS_ID[d.getMonth()].substring(0, 3)}`;
-}
-
 function getToday() {
-  const now = new Date();
-  return now.toISOString().split('T')[0];
-}
-
-function getStartOfWeek() {
-  const now = new Date();
-  const day = now.getDay();
-  const diff = now.getDate() - day + (day === 0 ? -6 : 1);
-  const monday = new Date(now.setDate(diff));
-  return monday.toISOString().split('T')[0];
-}
-
-function getStartOfMonth() {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+  return new Date().toISOString().split('T')[0];
 }
